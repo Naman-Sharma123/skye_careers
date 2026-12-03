@@ -1,5 +1,6 @@
 const prisma = require('../config/database');
 const crypto = require('node:crypto');
+const { detectAtsProvider, cleanTrackingParams } = require('./url-resolver.service');
 
 const MAX_IMPORT_BATCH = 500;
 
@@ -69,6 +70,10 @@ function mapIncomingJob(item) {
 
   const timestamp = item.postedAt ?? item.pubDate;
 
+  const rawResolved = clean(item.resolvedUrl);
+  const resolvedUrl = rawResolved ? cleanTrackingParams(rawResolved) : null;
+  const atsProvider = clean(item.atsProvider) || (resolvedUrl ? detectAtsProvider(resolvedUrl) : null);
+
   return {
     title,
     company,
@@ -85,6 +90,9 @@ function mapIncomingJob(item) {
     source,
     sourceJobId,
     sourceUrl,
+    resolvedUrl,
+    atsProvider,
+    resolvedAt: resolvedUrl ? new Date() : null,
     postedDate: parseDate(timestamp),
     rawData: item,
     dedupeKey: crypto.createHash('sha256').update(identity).digest('hex'),
@@ -159,6 +167,8 @@ async function listJobs(query, pagination = {}) {
       source: true,
       sourceJobId: true,
       sourceUrl: true,
+      resolvedUrl: true,
+      atsProvider: true,
       postedDate: true,
       createdAt: true,
       updatedAt: true,
