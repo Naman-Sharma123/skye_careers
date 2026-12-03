@@ -8,7 +8,7 @@ datasource db {
 }
 
 model JobScrape {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   title          String
   company        String?
   location       String?
@@ -20,15 +20,18 @@ model JobScrape {
   experience     String?
   salary         String?
   description    String?
-  skills         String[] @default([])
+  skills         String[]  @default([])
   source         String
   sourceJobId    String?
   sourceUrl      String?
+  resolvedUrl    String?
+  atsProvider    String?
+  resolvedAt     DateTime?
   postedDate     DateTime?
   rawData        Json?
-  dedupeKey      String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  dedupeKey      String    @unique
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   @@index([title])
   @@index([company])
